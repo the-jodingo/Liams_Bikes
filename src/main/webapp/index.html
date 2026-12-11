@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liam's Bike Rentals | Road &amp; Mountain Bikes</title>
+  <meta name="description" content="Rent road bikes, mountain bikes and cycling gear by the day.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="36" height="36"><span>Liam's <b>Bike Rentals</b></span></a>
+    <div class="links"><a href="#bikes">Bikes</a><a href="#gear">Gear</a><a href="#how">How it works</a></div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <p class="eyebrow">Ride further. Ride better.</p>
+      <h1>Find your <span>perfect ride</span></h1>
+      <p class="sub">Featherlight road machines and trail-crushing mountain bikes, ready when you are. Pick a bike, pick your dates, and go.</p>
+      <div class="cta"><a class="btn" href="#bikes">Browse bikes</a><a class="btn ghost" href="#gear">See the gear</a></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="bikes">
+      <div class="section-head">
+        <h2>Our bikes</h2>
+        <div class="pills" role="tablist" aria-label="Bike category">
+          <button class="pill active" data-cat="ALL">All</button>
+          <button class="pill" data-cat="ROAD">Road</button>
+          <button class="pill" data-cat="MOUNTAIN">Mountain</button>
+        </div>
+      </div>
+      <div id="bike-grid" class="grid" aria-live="polite"><p class="note">Loading bikes...</p></div>
+    </section>
+
+    <section id="gear">
+      <div class="section-head"><h2>Cycling gear</h2><p class="note">Ask for any of these when you pick up your bike.</p></div>
+      <div id="gear-grid" class="grid small"></div>
+    </section>
+
+    <section id="how" class="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><span>1</span><h3>Choose</h3><p>Pick a road or mountain bike that suits your route.</p></div>
+        <div class="step"><span>2</span><h3>Book</h3><p>Select your dates. Up to 14 days, instant confirmation.</p></div>
+        <div class="step"><span>3</span><h3>Ride</h3><p>Collect your bike, grab your gear and hit the road.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="booking">
+    <form id="booking-form" method="dialog" novalidate>
+      <h3 id="b-title">Book a bike</h3>
+      <img id="b-img" alt="" width="600" height="400">
+      <input type="hidden" name="bikeId" id="b-id">
+      <label>Your name<input name="name" id="b-name" autocomplete="name" required maxlength="80"></label>
+      <label>E-mail<input name="email" id="b-email" type="email" autocomplete="email" required maxlength="120"></label>
+      <div class="row">
+        <label>Start<input name="start" id="b-start" type="date" required></label>
+        <label>End<input name="end" id="b-end" type="date" required></label>
+      </div>
+      <p id="b-total" class="total"></p>
+      <p id="b-msg" class="msg" role="alert"></p>
+      <div class="actions"><button type="button" class="btn ghost dark" id="b-cancel">Cancel</button><button type="submit" class="btn" id="b-submit">Confirm booking</button></div>
+    </form>
+  </dialog>
+
+  <footer>&copy; Liam's Bike Rentals. Ride safe, wear a helmet.</footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

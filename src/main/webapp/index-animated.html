@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liam's Bike Rentals | Road &amp; Mountain Bikes</title>
+<meta name="description" content="Rent road bikes, mountain bikes and cycling gear by the day.">
+<meta name="theme-color" content="#0C4A6E">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+/* ===== Design tokens (UI/UX Pro Max: Aurora UI + sky blue / adventure orange, Barlow pairing) ===== */
+:root{
+  --color-primary:#0EA5E9;      /* sky: fills and decoration only */
+  --color-primary-ink:#0369A1;  /* sky for text on light (5.9:1) */
+  --color-accent:#F97316;       /* adventure orange, CTA */
+  --color-accent-hover:#EA580C;
+  --color-on-accent:#0F172A;    /* dark text on orange (7.6:1) */
+  --color-bg:#F0F9FF;
+  --color-fg:#0C4A6E;
+  --color-ink:#0F172A;
+  --color-card:#FFFFFF;
+  --color-muted:#E8F2F8;
+  --color-muted-fg:#475569;
+  --color-border:#BAE6FD;
+  --color-warm:#FFF4EC;         /* chapter 2 */
+  --color-night:#082F49;        /* chapter 3 */
+  --color-ok:#15803D;
+  --color-err:#DC2626;
+  --font-display:"Barlow Condensed",system-ui,sans-serif;
+  --font-body:"Barlow",system-ui,sans-serif;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-back:cubic-bezier(.34,1.45,.64,1);  /* back.out(1.4) */
+  --t-fast:160ms; --t-med:260ms; --t-enter:420ms;
+  --radius-lg:24px; --radius-md:14px; --radius-sm:10px;
+  --space-1:8px; --space-2:16px; --space-3:24px; --space-4:40px; --space-5:64px; --space-6:96px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:400 1.0625rem/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--color-ink);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--space-3)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Nav + scroll progress ===== */
+.nav{position:fixed;inset:0 0 auto;z-index:40;transition:background var(--t-med),box-shadow var(--t-med)}
+.nav.solid{background:rgba(240,249,255,.86);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--color-border)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 1.35rem/1 var(--font-display);color:var(--color-ink)}
+.brand img{width:36px;height:36px}
+.nav nav{display:flex;align-items:center;gap:4px}
+.nav nav a{text-decoration:none;color:var(--color-ink);font-weight:600;padding:12px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;transition:background var(--t-fast)}
+.nav nav a:hover{background:rgba(14,165,233,.12)}
+.nav nav a.nav-cta{background:var(--color-ink);color:#fff;margin-left:8px}
+.nav nav a.nav-cta:hover{background:var(--color-fg)}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--color-primary),var(--color-accent))}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:0;border-radius:999px;padding:0 26px;font:600 1.05rem/1 var(--font-body);text-decoration:none;background:var(--color-accent);color:var(--color-on-accent);transition:background var(--t-fast),transform var(--t-fast) var(--ease-out),box-shadow var(--t-fast)}
+.btn:hover{background:var(--color-accent-hover);transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(234,88,12,.7)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.dark{background:var(--color-ink);color:#fff}
+.btn.dark:hover{background:var(--color-fg);box-shadow:0 10px 24px -12px rgba(15,23,42,.6)}
+.btn.ghost{background:transparent;color:var(--color-ink);box-shadow:inset 0 0 0 2px var(--color-ink)}
+.btn.ghost:hover{background:var(--color-ink);color:#fff;box-shadow:none}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+.spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Hero: aurora dawn ===== */
+.hero{position:relative;overflow:hidden;padding:120px 0 0;background:linear-gradient(180deg,#E0F2FE 0%,#F0F9FF 55%,var(--color-bg) 100%)}
+.aurora{position:absolute;inset:-20% -10% 30%;pointer-events:none;filter:blur(70px);opacity:.6}
+.aurora i{position:absolute;border-radius:50%;animation:drift 12s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:48%;top:4%;background:#7DD3FC}
+.aurora i:nth-child(2){width:34vw;height:34vw;left:66%;top:22%;background:#FED7AA;animation-duration:10s;animation-delay:-3s}
+.aurora i:nth-child(3){width:30vw;height:30vw;left:30%;top:-6%;background:#A5F3FC;animation-duration:14s;animation-delay:-6s}
+.aurora i:nth-child(4){width:24vw;height:24vw;left:80%;top:-4%;background:#FDA4AF;animation-duration:11s;animation-delay:-2s;opacity:.7}
+@keyframes drift{to{transform:translate3d(-6%,8%,0) scale(1.12)}}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font:800 clamp(3.4rem,10vw,8.2rem)/.86 var(--font-display);letter-spacing:-.01em;text-transform:uppercase;color:var(--color-ink);margin:0}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.hero h1 .line span{display:inline-block;transform:translateY(110%);animation:rise .9s var(--ease-out) forwards}
+.hero h1 .line:nth-child(2) span{animation-delay:.1s}
+.hero h1 .line:nth-child(3) span{animation-delay:.2s;color:var(--color-accent-hover)}
+@keyframes rise{to{transform:none}}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--space-4);align-items:end}
+.lede{font-size:1.25rem;line-height:1.55;max-width:42ch;color:var(--color-fg);margin:var(--space-3) 0 0}
+
+/* quick booking bar */
+.quick{background:var(--color-card);border-radius:var(--radius-lg);padding:var(--space-2);box-shadow:0 24px 60px -30px rgba(12,74,110,.45),0 0 0 1px rgba(186,230,253,.8);opacity:0;transform:translateY(16px);animation:in .6s var(--ease-out) .5s forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.quick h2{font:700 1.5rem/1 var(--font-display);margin:6px 6px 14px;color:var(--color-ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--color-muted);border-radius:999px;padding:4px;margin-bottom:12px;position:relative}
+.seg button{position:relative;z-index:1;border:0;background:transparent;min-height:44px;border-radius:999px;font-weight:600;color:var(--color-muted-fg);display:flex;align-items:center;justify-content:center;gap:8px;transition:color var(--t-med)}
+.seg button[aria-pressed="true"]{color:#fff}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--color-ink);transition:transform var(--t-enter) var(--ease-back)}
+.seg[data-active="MOUNTAIN"] .thumb{transform:translateX(100%)}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field label{display:block;font-weight:600;font-size:.9rem;color:var(--color-ink);margin:0 0 6px 4px}
+.field input{width:100%;min-height:48px;font:500 1rem var(--font-body);color:var(--color-ink);padding:0 14px;border-radius:var(--radius-md);border:1.5px solid var(--color-border);background:var(--color-bg);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.field input:focus{outline:none;border-color:var(--color-primary-ink);box-shadow:0 0 0 4px rgba(14,165,233,.22)}
+.field input[aria-invalid="true"]{border-color:var(--color-err)}
+.field .err{display:block;min-height:1.3em;color:var(--color-err);font-size:.88rem;font-weight:500;margin:4px 0 0 4px}
+.quick .btn{width:100%;margin-top:4px}
+.quick .hint{font-size:.9rem;color:var(--color-muted-fg);margin:10px 6px 2px;text-align:center}
+
+/* terrain */
+.terrain{position:relative;margin-top:var(--space-4)}
+.readout{position:absolute;left:0;top:0;display:flex;gap:28px}
+.readout div{font-size:.95rem;color:var(--color-muted-fg);font-weight:500}
+.readout b{display:block;font:800 2.6rem/1 var(--font-display);color:var(--color-ink);font-variant-numeric:tabular-nums}
+.stage{width:100%;height:auto}
+.profile{fill:none;stroke:var(--color-ink);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;transition:opacity .6s var(--ease-out)}
+.profile-fill{transition:opacity .6s var(--ease-out)}
+.profile.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 2s cubic-bezier(.6,0,.2,1) .4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.is-off{opacity:0}
+.km{font:600 13px var(--font-body);fill:var(--color-muted-fg)}
+
+/* ===== Chapters ===== */
+.chapter{position:relative;padding:var(--space-6) 0}
+.chapter.c1{background:var(--color-bg)}
+.chapter.c2{background:var(--color-warm)}
+.chapter.c3{background:var(--color-night);color:#E0F2FE;overflow:hidden}
+.ch-head{display:grid;grid-template-columns:auto 1fr auto;gap:var(--space-3);align-items:end;margin-bottom:var(--space-4)}
+.ch-num{font:800 clamp(4rem,9vw,7rem)/.8 var(--font-display);color:transparent;-webkit-text-stroke:2px var(--color-primary)}
+.c2 .ch-num{-webkit-text-stroke-color:var(--color-accent)}
+.c3 .ch-num{-webkit-text-stroke-color:#7DD3FC}
+h2.ch-title{font:800 clamp(2.4rem,5.5vw,4rem)/.9 var(--font-display);text-transform:uppercase;margin:0;color:var(--color-ink)}
+.c3 h2.ch-title{color:#fff}
+.ch-head p{margin:10px 0 0;max-width:48ch;color:var(--color-muted-fg)}
+.c3 .ch-head p{color:#BAE6FD}
+
+/* chapter rail */
+.rail{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:6px;opacity:0;pointer-events:none;transition:opacity var(--t-med)}
+.rail.show{opacity:1;pointer-events:auto}
+.rail a{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px;color:var(--color-muted-fg);font-weight:600;font-size:.9rem}
+.rail a span.dot{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;transition:background var(--t-med),transform var(--t-med) var(--ease-back)}
+.rail a span.lbl{opacity:0;transform:translateX(-6px);transition:opacity var(--t-fast),transform var(--t-fast)}
+.rail a:hover span.lbl,.rail a.active span.lbl{opacity:1;transform:none}
+.rail a.active{color:var(--color-ink)}
+.rail a.active span.dot{background:var(--color-accent);border-color:var(--color-accent);transform:scale(1.3)}
+.rail.on-dark a{color:#7DD3FC}.rail.on-dark a.active{color:#fff}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--color-border);background:var(--color-card);color:var(--color-ink);font-weight:600;transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.chip:hover{border-color:var(--color-primary-ink)}
+.chip[aria-pressed="true"]{background:var(--color-ink);border-color:var(--color-ink);color:#fff}
+.chip .n{opacity:.65;margin-left:4px;font-weight:500}
+
+/* bike cards */
+.bikes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+.bike{position:relative;background:var(--color-card);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--color-border),0 18px 40px -32px rgba(12,74,110,.5);transition:transform var(--t-med) var(--ease-out),box-shadow var(--t-med)}
+.bike:hover{transform:translateY(-4px);box-shadow:0 1px 0 var(--color-border),0 28px 50px -30px rgba(12,74,110,.55)}
+.bike.pre{opacity:0;transform:translateY(16px) scale(.94)}
+.bike.go{transition:opacity var(--t-enter) var(--ease-out),transform var(--t-enter) var(--ease-back)}
+.bike.out{opacity:0;transform:scale(.96);transition:opacity 180ms,transform 180ms}
+.bike .pic{aspect-ratio:3/2;overflow:hidden;background:var(--color-muted)}
+.bike .pic img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease-out)}
+.bike:hover .pic img{transform:scale(1.05) translateX(2%)}
+.badge{position:absolute;top:14px;left:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:.85rem;background:rgba(255,255,255,.92);color:var(--color-ink)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--color-primary)}
+.badge.MOUNTAIN i{background:var(--color-ok)}
+.bike .body{padding:var(--space-3);display:flex;flex-direction:column;gap:12px;flex:1}
+.bike h3{font:700 1.9rem/1 var(--font-display);margin:0;color:var(--color-ink)}
+.bike p{margin:0;color:var(--color-muted-fg)}
+.specs{display:flex;gap:var(--space-2);font-size:.95rem;color:var(--color-muted-fg)}
+.specs span{display:inline-flex;align-items:center;gap:6px}
+.specs b{color:var(--color-ink);font-weight:600}
+.buy{margin-top:auto;padding-top:var(--space-2);border-top:1px solid var(--color-muted);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.price{font:800 2rem/1 var(--font-display);color:var(--color-ink);white-space:nowrap}
+.price small{font:500 .95rem var(--font-body);color:var(--color-muted-fg)}
+.trip{display:block;font:500 .9rem var(--font-body);color:var(--color-primary-ink);margin-top:4px;min-height:1.2em}
+.empty,.note{color:var(--color-muted-fg)}
+
+.ch-cta{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-4);padding:var(--space-3) var(--space-3);border-radius:var(--radius-lg);background:var(--color-muted)}
+.c2 .ch-cta{background:#FFE7D6}
+.ch-cta p{margin:0;font-weight:600;color:var(--color-ink)}
+
+/* gear */
+.gear{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-2)}
+.item{background:var(--color-card);border-radius:var(--radius-md);overflow:hidden;box-shadow:0 1px 0 #FED7AA}
+.item img{aspect-ratio:1;object-fit:cover;width:100%;transition:transform var(--t-med) var(--ease-out)}
+.item:hover img{transform:scale(1.06) rotate(-2deg)}
+.item div{padding:12px 14px 14px}
+.item h3{font:600 1rem/1.25 var(--font-body);margin:0;color:var(--color-ink)}
+.item span{font-size:.92rem;color:var(--color-muted-fg)}
+
+/* chapter 3: ride */
+.c3 .aurora{inset:-30% -20% -10%;opacity:.35;filter:blur(80px)}
+.c3 .aurora i{mix-blend-mode:screen}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3);position:relative;z-index:1}
+.step{border-radius:var(--radius-lg);padding:var(--space-3);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(125,211,252,.25)}
+.step .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--color-accent);color:var(--color-on-accent);margin-bottom:var(--space-2)}
+.step .ic .icon{width:26px;height:26px}
+.step h3{font:700 1.8rem/1 var(--font-display);margin:0 0 8px;color:#fff}
+.step p{margin:0;color:#BAE6FD}
+.finale{position:relative;z-index:1;margin-top:var(--space-5);text-align:center}
+.finale h2{font:800 clamp(2.8rem,8vw,6rem)/.88 var(--font-display);text-transform:uppercase;color:#fff;margin:0 0 var(--space-3)}
+.finale p{color:#BAE6FD;margin:0 auto var(--space-3);max-width:44ch}
+.finale .btn.ghost{color:#fff;box-shadow:inset 0 0 0 2px #fff;margin-left:8px}
+.finale .btn.ghost:hover{background:#fff;color:var(--color-ink)}
+
+footer{background:var(--color-night);color:#7DD3FC;padding:var(--space-3) 0 var(--space-4);border-top:1px solid rgba(125,211,252,.2)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:.95rem}
+
+/* reveal on scroll (one orchestrated reveal per block) */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
+.reveal.seen{opacity:1;transform:none}
+
+/* ===== Booking dialog ===== */
+dialog{border:0;padding:0;border-radius:28px;width:min(580px,94vw);max-height:92vh;background:var(--color-card);color:var(--color-fg);box-shadow:0 40px 100px -30px rgba(8,47,73,.6)}
+dialog::backdrop{background:rgba(8,47,73,.55);backdrop-filter:blur(4px)}
+dialog[open]{animation:pop .42s var(--ease-back)}
+dialog.closing{animation:shut .2s ease-in forwards}
+@keyframes pop{from{opacity:0;transform:translateY(28px) scale(.96)}}
+@keyframes shut{to{opacity:0;transform:translateY(12px) scale(.98)}}
+.d-pic{position:relative;aspect-ratio:3.4/1;overflow:hidden;background:var(--color-muted)}
+.d-pic img{width:100%;height:100%;object-fit:cover}
+.d-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--color-ink)}
+.d-body{padding:var(--space-3) var(--space-3) var(--space-3)}
+.d-body h3{font:800 2.2rem/1 var(--font-display);margin:0;color:var(--color-ink)}
+.d-sub{margin:6px 0 var(--space-2);color:var(--color-muted-fg)}
+.stepper{display:flex;gap:8px;margin:0 0 var(--space-2);padding:0;list-style:none}
+.stepper li{flex:1;font-size:.85rem;font-weight:600;color:var(--color-muted-fg)}
+.stepper li::before{content:"";display:block;height:4px;border-radius:4px;background:var(--color-muted);margin-bottom:6px;transition:background var(--t-med)}
+.stepper li.done{color:var(--color-ink)}
+.stepper li.done::before{background:var(--color-accent)}
+.preview-flag{display:flex;gap:10px;font-size:.92rem;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border);padding:10px 12px;border-radius:var(--radius-sm);margin:0 0 var(--space-2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.summary{display:flex;justify-content:space-between;align-items:center;padding:var(--space-2) 0;margin:4px 0 var(--space-2);border-top:1px dashed var(--color-border)}
+.summary span{color:var(--color-muted-fg)}
+.summary b{font:800 2.4rem/1 var(--font-display);color:var(--color-ink);font-variant-numeric:tabular-nums}
+.form-msg{min-height:1.4em;margin:0 0 12px;font-weight:600;color:var(--color-err)}
+.d-actions{display:flex;gap:10px;justify-content:flex-end}
+.success{display:none;text-align:center;padding:var(--space-4) var(--space-3) var(--space-3)}
+dialog.done form{display:none}
+dialog.done .success{display:block}
+.check{width:84px;height:84px;margin:0 auto var(--space-2)}
+.check circle{fill:#DCFCE7}
+.check path{fill:none;stroke:var(--color-ok);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+dialog.done .check path{animation:tick .5s var(--ease-out) .15s forwards}
+@keyframes tick{to{stroke-dashoffset:0}}
+.success h3{font:800 2.4rem/1 var(--font-display);color:var(--color-ink);margin:0 0 8px}
+.success dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;max-width:340px;margin:var(--space-2) auto var(--space-3);padding:var(--space-2);background:var(--color-bg);border-radius:var(--radius-md)}
+.success dt{color:var(--color-muted-fg)}
+.success dd{margin:0;font-weight:600;color:var(--color-ink)}
+
+/* ===== Responsive: 375 / 768 / 1024 / 1440 ===== */
+@media (max-width:1100px){.rail{display:none}.gear{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1024px){.hero-grid{grid-template-columns:1fr}.bikes{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}}
+@media (max-width:768px){
+  .ch-head{grid-template-columns:1fr}.ch-head .ch-num{display:none}
+  .nav nav a:not(.nav-cta){display:none}
+  .readout{position:static;margin-bottom:8px}
+  .hero{padding-top:100px}
+}
+@media (max-width:560px){
+  .bikes{grid-template-columns:1fr}.gear{grid-template-columns:repeat(2,1fr)}
+  .dates,.row2{grid-template-columns:1fr}
+  .chapter{padding:var(--space-5) 0}
+  .finale .btn.ghost{margin:10px 0 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .reveal,.bike.pre{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-road" viewBox="0 0 24 24"><path d="M3 17c4-1 6-3 9-3s5 2 9 3"/><circle cx="6" cy="17" r="0"/></symbol>
+  <symbol id="i-mtn" viewBox="0 0 24 24"><path d="m3 19 6-10 4 6 3-4 5 8z"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 10h7l2.5 7M9 10l3 7h-6.5M15 6h2l-1 4"/></symbol>
+  <symbol id="i-gears" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-helmet" viewBox="0 0 24 24"><path d="M3 15a9 9 0 0 1 18 0v1H3z"/><path d="M8 16v2h8v-2M12 6v4"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/logo.svg" alt="">Liam's Bike Rentals</a>
+    <nav aria-label="Main">
+      <a href="#choose">Bikes</a><a href="#gear">Gear</a><a href="#ride">How it works</a>
+      <a class="nav-cta" href="#choose">Book a bike</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Page chapters">
+  <a href="#choose" data-ch="choose"><span class="dot"></span><span class="lbl">Choose</span></a>
+  <a href="#gear" data-ch="gear"><span class="dot"></span><span class="lbl">Gear up</span></a>
+  <a href="#ride" data-ch="ride"><span class="dot"></span><span class="lbl">Ride</span></a>
+</nav>
+
+<main id="top">
+  <!-- ===== Hero ===== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <h1 id="hero-title"><span class="line"><span>Pick a bike.</span></span><span class="line"><span>Pick a day.</span></span><span class="line"><span>Go ride.</span></span></h1>
+          <p class="lede">Carbon road bikes and trail-ready mountain bikes, rented by the day. Book in under a minute and collect it ready to ride.</p>
+        </div>
+
+        <form class="quick" id="quick" novalidate aria-labelledby="quick-title">
+          <h2 id="quick-title">Find your bike</h2>
+          <div class="seg" id="seg" data-active="ROAD" role="group" aria-label="Bike type">
+            <span class="thumb" aria-hidden="true"></span>
+            <button type="button" data-terrain="ROAD" aria-pressed="true"><svg class="icon"><use href="#i-road"/></svg>Road</button>
+            <button type="button" data-terrain="MOUNTAIN" aria-pressed="false"><svg class="icon"><use href="#i-mtn"/></svg>Mountain</button>
+          </div>
+          <div class="dates">
+            <div class="field"><label for="q-start">Pick-up</label><input id="q-start" type="date" required aria-describedby="q-start-err"><span class="err" id="q-start-err"></span></div>
+            <div class="field"><label for="q-end">Return</label><input id="q-end" type="date" required aria-describedby="q-end-err"><span class="err" id="q-end-err"></span></div>
+          </div>
+          <button class="btn" type="submit">Show bikes <svg class="icon"><use href="#i-arrow"/></svg></button>
+          <p class="hint">Rent for 1 to 14 days. Prices show for your dates.</p>
+        </form>
+      </div>
+
+      <div class="terrain">
+        <div class="readout" aria-live="polite">
+          <div><b id="elev">0 m</b><span id="elev-label">climb, road loop</span></div>
+          <div><b>20 km</b>loop length</div>
+        </div>
+        <svg class="stage" viewBox="0 0 1200 300" role="img" aria-label="A bike rides along the elevation profile of the selected loop">
+          <defs>
+            <linearGradient id="fRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0EA5E9" stop-opacity=".28"/><stop offset="1" stop-color="#0EA5E9" stop-opacity="0"/></linearGradient>
+            <linearGradient id="fMtb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F97316" stop-opacity=".3"/><stop offset="1" stop-color="#F97316" stop-opacity="0"/></linearGradient>
+          </defs>
+          <path class="profile-fill" id="fill-road" fill="url(#fRoad)"/>
+          <path class="profile-fill is-off" id="fill-mtb" fill="url(#fMtb)"/>
+          <path class="profile draw" id="p-road" d="M0 240 C120 238 200 226 300 222 S470 204 560 212 S760 236 860 218 S1060 196 1200 204"/>
+          <path class="profile is-off" id="p-mtb" d="M0 260 C60 252 90 220 150 218 S230 252 290 230 S360 110 430 102 S500 166 560 158 S640 60 720 50 S790 140 850 150 S930 110 980 86 S1060 60 1110 118 S1170 140 1200 130"/>
+          <g id="kms"></g>
+          <g id="rider" aria-hidden="true">
+            <g transform="translate(-30,-46)">
+              <g class="wheel"><circle cx="12" cy="34" r="12" fill="#fff" stroke="#0F172A" stroke-width="3"/><path d="M12 22v24M0 34h24" stroke="#0F172A" stroke-width="1.5"/></g>
+              <g class="wheel"><circle cx="50" cy="34" r="12" fill="#fff" stroke="#0F172A" stroke-width="3"/><path d="M50 22v24M38 34h24" stroke="#0F172A" stroke-width="1.5"/></g>
+              <path d="M12 34 L22 18 L42 18 L50 34 M22 18 L30 34 L12 34 M30 34 L42 18 M20 13 L27 13 M40 18 L38 10 L44 10" fill="none" stroke="#EA580C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="31" cy="-6" r="5.5" fill="#0F172A"/>
+              <path d="M24 13 L30 0 L40 10" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Chapter 1: Choose ===== -->
+  <section class="chapter c1" id="choose" data-ch="choose" aria-labelledby="choose-title">
+    <div class="wrap">
+      <div class="ch-head reveal">
+        <span class="ch-num" aria-hidden="true">1</span>
+        <div><h2 class="ch-title" id="choose-title">Choose your bike</h2><p id="choose-sub">Every bike is serviced after each rental. Prices are per day.</p></div>
+        <div class="filters" role="group" aria-label="Filter bikes by type">
+          <button class="chip" data-cat="ALL" aria-pressed="true">All<span class="n" id="n-ALL"></span></button>
+          <button class="chip" data-cat="ROAD" aria-pressed="false">Road<span class="n" id="n-ROAD"></span></button>
+          <button class="chip" data-cat="MOUNTAIN" aria-pressed="false">Mountain<span class="n" id="n-MOUNTAIN"></span></button>
+        </div>
+      </div>
+      <div id="bike-grid" class="bikes" aria-live="polite"><p class="note">Loading bikes…</p></div>
+    </div>
+  </section>
+
+  <!-- ===== Chapter 2: Gear ===== -->
+  <section class="chapter c2" id="gear" data-ch="gear" aria-labelledby="gear-title">
+    <div class="wrap">
+      <div class="ch-head reveal">
+        <span class="ch-num" aria-hidden="true">2</span>
+        <div><h2 class="ch-title" id="gear-title">Gear up</h2><p>Ask for any of these when you collect your bike. You pay for gear at pick-up.</p></div>
+        <span></span>
+      </div>
+      <div id="gear-grid" class="gear reveal"></div>
+      <div class="ch-cta reveal">
+        <p>Picked your bike? Your helmet is one question away at the counter.</p>
+        <a class="btn dark" href="#choose">Back to the bikes</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Chapter 3: Ride ===== -->
+  <section class="chapter c3" id="ride" data-ch="ride" aria-labelledby="ride-title">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <div class="ch-head reveal">
+        <span class="ch-num" aria-hidden="true">3</span>
+        <div><h2 class="ch-title" id="ride-title">Then you ride</h2><p>Three steps from this page to the road.</p></div>
+        <span></span>
+      </div>
+      <div class="steps reveal">
+        <div class="step"><div class="ic"><svg class="icon"><use href="#i-frame"/></svg></div><h3>Choose</h3><p>Pick a road or mountain bike that suits your route.</p></div>
+        <div class="step"><div class="ic"><svg class="icon"><use href="#i-cal"/></svg></div><h3>Book</h3><p>Select your dates, up to 14 days. You get a booking number at once.</p></div>
+        <div class="step"><div class="ic"><svg class="icon"><use href="#i-helmet"/></svg></div><h3>Ride</h3><p>Collect your bike, add any gear and head out.</p></div>
+      </div>
+      <div class="finale reveal">
+        <h2>Your next ride starts here</h2>
+        <p>Six bikes, two kinds of terrain, one short form.</p>
+        <a class="btn" href="#choose">Choose a bike <svg class="icon"><use href="#i-arrow"/></svg></a><a class="btn ghost" href="#top">Set your dates</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>&copy; Liam's Bike Rentals</span><span>Ride safe. Wear a helmet.</span></div></footer>
+
+<!-- ===== Booking dialog ===== -->
+<dialog id="booking" aria-labelledby="b-title">
+  <div class="d-pic"><img id="b-img" alt=""><button type="button" class="d-close" id="b-close" aria-label="Close booking"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <form id="booking-form" class="d-body" novalidate>
+    <h3 id="b-title">Book a bike</h3>
+    <p class="d-sub" id="b-sub"></p>
+    <ol class="stepper" aria-label="Booking progress">
+      <li id="st-dates">Dates</li><li id="st-details">Your details</li><li id="st-confirm">Confirm</li>
+    </ol>
+    <p class="preview-flag" id="b-preview" hidden><svg class="icon"><use href="#i-info"/></svg><span>Preview mode: the booking server is not connected, so bookings are not saved here.</span></p>
+    <input type="hidden" name="bikeId" id="b-id">
+    <div class="row2">
+      <div class="field"><label for="b-start">Pick-up</label><input name="start" id="b-start" type="date" required aria-describedby="b-start-err"><span class="err" id="b-start-err"></span></div>
+      <div class="field"><label for="b-end">Return</label><input name="end" id="b-end" type="date" required aria-describedby="b-end-err"><span class="err" id="b-end-err"></span></div>
+    </div>
+    <div class="field"><label for="b-name">Your name</label><input name="name" id="b-name" autocomplete="name" required maxlength="80" aria-describedby="b-name-err"><span class="err" id="b-name-err"></span></div>
+    <div class="field"><label for="b-email">Email</label><input name="email" id="b-email" type="email" autocomplete="email" inputmode="email" required maxlength="120" aria-describedby="b-email-err"><span class="err" id="b-email-err"></span></div>
+    <div class="summary"><span id="b-days">Select your dates</span><b id="b-total">$0.00</b></div>
+    <p class="form-msg" id="b-msg" role="alert"></p>
+    <div class="d-actions"><button type="button" class="btn ghost" id="b-cancel">Cancel</button><button type="submit" class="btn" id="b-submit"><span>Confirm booking</span></button></div>
+  </form>
+  <div class="success" role="status">
+    <svg class="check" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42"/><path d="M26 43l11 11 21-23"/></svg>
+    <h3>Booking confirmed</h3>
+    <p class="d-sub">Show this booking number when you collect your bike.</p>
+    <dl id="b-receipt"></dl>
+    <button type="button" class="btn dark" id="b-done">Done</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n).toFixed(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MAX_DAYS=14;
+const fmtDate=s=>s?new Date(s+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'';
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10);};
+const today=()=>iso(new Date());
+
+/* Fallback = seed rows from db/schema.sql; used only when /api is not reachable. */
+const SEED_BIKES=[
+ {id:1,name:'Velocita R1',category:'ROAD',frame:'Carbon',gears:22,pricePerDay:45,description:'Race-ready carbon climber that begs to be ridden fast.',image:'img/road-red.svg'},
+ {id:2,name:'Aero Sprint',category:'ROAD',frame:'Carbon',gears:24,pricePerDay:52,description:'Wind-cheating aero frame for flat, fast and furious rides.',image:'img/road-blue.svg'},
+ {id:3,name:'Gran Fondo Endurance',category:'ROAD',frame:'Alloy',gears:20,pricePerDay:38,description:'Comfortable geometry for all-day adventures and long weekends.',image:'img/road-teal.svg'},
+ {id:4,name:'Ridgeback Trail',category:'MOUNTAIN',frame:'Alloy',gears:12,pricePerDay:40,description:'Confident all-rounder with front suspension for mixed trails.',image:'img/mtb-green.svg'},
+ {id:5,name:'Summit XC',category:'MOUNTAIN',frame:'Carbon',gears:12,pricePerDay:55,description:'Lightweight cross-country weapon for punchy climbs.',image:'img/mtb-orange.svg'},
+ {id:6,name:'Rockhopper Enduro',category:'MOUNTAIN',frame:'Alloy',gears:11,pricePerDay:48,description:'Long-travel fork and grippy tyres for rowdy descents.',image:'img/mtb-purple.svg'}];
+const SEED_GEAR=[
+ {id:1,name:'Safety Helmet',description:'',pricePerDay:6,image:'img/gear-helmet.svg'},
+ {id:2,name:'Heavy-Duty U-Lock',description:'',pricePerDay:4,image:'img/gear-lock.svg'},
+ {id:3,name:'LED Light Set',description:'',pricePerDay:3,image:'img/gear-lights.svg'},
+ {id:4,name:'Water Bottle',description:'',pricePerDay:2,image:'img/gear-bottle.svg'},
+ {id:5,name:'Padded Gloves',description:'',pricePerDay:3,image:'img/gear-gloves.svg'},
+ {id:6,name:'Mini Pump',description:'',pricePerDay:3,image:'img/gear-pump.svg'}];
+let preview=false, allBikes=[], shownBikes=[], current=null, cat='ALL';
+const trip={start:'',end:''};
+
+async function getJson(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+function tripDays(s,e){if(!s||!e)return 0;return Math.round((new Date(e)-new Date(s))/864e5)+1;}
+
+/* ---------- nav: solid on scroll + progress bar + chapter rail ---------- */
+const nav=$('nav'), bar=$('progress'), rail=$('rail');
+let ticking=false;
+function onScroll(){
+  const h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+  bar.style.transform='scaleX('+(max>0?h.scrollTop/max:0)+')';
+  nav.classList.toggle('solid',h.scrollTop>24);
+  rail.classList.toggle('show',h.scrollTop>window.innerHeight*.7);
+  ticking=false;
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
+onScroll();
+const chObs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+  const id=e.target.dataset.ch;
+  rail.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.ch===id));
+  rail.classList.toggle('on-dark',id==='ride');
+}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('.chapter').forEach(s=>chObs.observe(s));
+
+/* one reveal per block */
+const rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');rvObs.unobserve(e.target);}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>rvObs.observe(el));
+
+/* ---------- terrain + rider ---------- */
+const P={ROAD:$('p-road'),MOUNTAIN:$('p-mtb')}, F={ROAD:$('fill-road'),MOUNTAIN:$('fill-mtb')};
+const SCALE={ROAD:1.2,MOUNTAIN:2.4};
+let terrain='ROAD';
+Object.entries(P).forEach(([k,p])=>{F[k].setAttribute('d',p.getAttribute('d')+' L1200 300 L0 300Z');p.style.setProperty('--len',p.getTotalLength());});
+$('kms').innerHTML=[1,2,3,4].map(i=>'<text class="km" x="'+(i*240)+'" y="292" text-anchor="middle">'+(i*4)+' km</text>').join('');
+function climb(p){let up=0,prev=null;for(let s=0,L=p.getTotalLength();s<=L;s+=6){const y=p.getPointAtLength(s).y;if(prev!==null&&y<prev)up+=prev-y;prev=y;}return up;}
+const CLIMB={ROAD:Math.round(climb(P.ROAD)*SCALE.ROAD),MOUNTAIN:Math.round(climb(P.MOUNTAIN)*SCALE.MOUNTAIN)};
+function countTo(el,n,suffix){const from=parseInt(el.textContent)||0,t0=performance.now(),dur=reduce?0:900;
+  (function step(now){const k=dur?Math.min(1,(now-t0)/dur):1;el.textContent=Math.round(from+(n-from)*(1-Math.pow(1-k,3)))+suffix;if(k<1)requestAnimationFrame(step);})(t0);}
+const rider=$('rider'), wheels=rider.querySelectorAll('.wheel');
+function place(p,s){const L=p.getTotalLength(),a=p.getPointAtLength(Math.max(0,s-4)),b=p.getPointAtLength(Math.min(L,s+4)),pt=p.getPointAtLength(s);
+  const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;rider.setAttribute('transform','translate('+pt.x.toFixed(1)+','+pt.y.toFixed(1)+') rotate('+ang.toFixed(1)+')');return ang;}
+let dist=0,spin=0,t0=null,last=0,heroVisible=true;
+new IntersectionObserver(es=>{heroVisible=es[0].isIntersecting;if(heroVisible&&!reduce)requestAnimationFrame(frame);}).observe($('top').querySelector('.terrain'));
+function frame(now){
+  if(!heroVisible||document.hidden){t0=null;return;}           // pause when offscreen or tab hidden
+  if(t0===null){t0=now;last=now;}
+  const dt=Math.min(50,now-last);last=now;
+  const p=P[terrain],L=p.getTotalLength();
+  if(now-t0<1500&&dist===0){place(p,0);requestAnimationFrame(frame);return;}
+  const ang=place(p,dist), speed=.16*(1+Math.max(-.55,Math.min(.55,ang/60)));
+  dist+=speed*dt;if(dist>L)dist=0;
+  spin+=speed*dt*4.5;wheels.forEach(w=>w.setAttribute('transform','rotate('+spin.toFixed(1)+' '+(w===wheels[0]?12:50)+' 34)'));
+  requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&heroVisible&&!reduce)requestAnimationFrame(frame);});
+function setTerrain(k,sync){
+  terrain=k;$('seg').dataset.active=k;
+  document.querySelectorAll('[data-terrain]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.terrain===k));
+  Object.keys(P).forEach(n=>{P[n].classList.toggle('is-off',n!==k);F[n].classList.toggle('is-off',n!==k);});
+  P[k].classList.remove('draw');dist=Math.min(dist,P[k].getTotalLength());
+  $('elev-label').textContent='climb, '+(k==='ROAD'?'road':'trail')+' loop';countTo($('elev'),CLIMB[k],' m');
+  if(reduce)place(P[k],P[k].getTotalLength()*.45);
+  if(sync)filterBikes(k,false);
+}
+document.querySelectorAll('[data-terrain]').forEach(b=>b.addEventListener('click',()=>setTerrain(b.dataset.terrain,true)));
+if(reduce){P.ROAD.classList.remove('draw');place(P.ROAD,P.ROAD.getTotalLength()*.45);}
+setTimeout(()=>countTo($('elev'),CLIMB.ROAD,' m'),reduce?0:800);
+
+/* ---------- date validation (shared) ---------- */
+function setErr(input,msg){input.setAttribute('aria-invalid',msg?'true':'false');$(input.id+'-err').textContent=msg||'';}
+function checkDates(sEl,eEl){
+  let ok=true;const s=sEl.value,e=eEl.value;
+  if(!s){setErr(sEl,'Choose a pick-up date.');ok=false;} else if(s<today()){setErr(sEl,'Pick-up cannot be in the past.');ok=false;} else setErr(sEl,'');
+  if(!e){setErr(eEl,'Choose a return date.');ok=false;}
+  else if(s&&e<s){setErr(eEl,'Return must be on or after pick-up.');ok=false;}
+  else if(s&&tripDays(s,e)>MAX_DAYS){setErr(eEl,'The longest rental is '+MAX_DAYS+' days.');ok=false;}
+  else setErr(eEl,'');
+  return ok;
+}
+function linkDates(sEl,eEl){
+  sEl.min=eEl.min=today();
+  sEl.addEventListener('change',()=>{eEl.min=sEl.value||today();if(eEl.value&&eEl.value<sEl.value)eEl.value=sEl.value;if(sEl.getAttribute('aria-invalid')==='true')checkDates(sEl,eEl);});
+  eEl.addEventListener('change',()=>{if(sEl.value)checkDates(sEl,eEl);});
+}
+
+/* ---------- quick booking bar ---------- */
+const qS=$('q-start'),qE=$('q-end');linkDates(qS,qE);
+$('quick').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  if(!checkDates(qS,qE)){(qS.getAttribute('aria-invalid')==='true'?qS:qE).focus();return;}
+  trip.start=qS.value;trip.end=qE.value;
+  const d=tripDays(trip.start,trip.end);
+  $('choose-sub').textContent='Prices for '+d+(d===1?' day':' days')+': '+fmtDate(trip.start)+' to '+fmtDate(trip.end)+'.';
+  filterBikes(terrain,false);
+  $('choose').scrollIntoView({behavior:reduce?'auto':'smooth'});
+});
+
+/* ---------- bikes ---------- */
+function card(b,i){
+  const d=tripDays(trip.start,trip.end);
+  return '<article class="bike pre" style="transition-delay:'+(i*60)+'ms">'+
+   '<span class="badge '+esc(b.category)+'"><i></i>'+(b.category==='ROAD'?'Road':'Mountain')+'</span>'+
+   '<div class="pic"><img src="'+esc(b.image)+'" alt="'+esc(b.name)+', '+esc(b.frame).toLowerCase()+' '+(b.category==='ROAD'?'road':'mountain')+' bike" width="600" height="400" loading="lazy"></div>'+
+   '<div class="body"><h3>'+esc(b.name)+'</h3><p>'+esc(b.description)+'</p>'+
+   '<div class="specs"><span><svg class="icon"><use href="#i-frame"/></svg><b>'+esc(b.frame)+'</b></span><span><svg class="icon"><use href="#i-gears"/></svg><b>'+Number(b.gears)+'</b> speeds</span></div>'+
+   '<div class="buy"><div><span class="price">'+money(b.pricePerDay)+' <small>/ day</small></span><span class="trip">'+(d?money(b.pricePerDay*d)+' for '+d+(d===1?' day':' days'):'')+'</span></div>'+
+   '<button class="btn" data-id="'+Number(b.id)+'" aria-label="Rent the '+esc(b.name)+'">Rent</button></div></div></article>';
+}
+async function loadAll(){
+  try{allBikes=await getJson('api/bikes?category=ALL');}catch(e){preview=true;allBikes=SEED_BIKES;}
+  ['ALL','ROAD','MOUNTAIN'].forEach(k=>$('n-'+k).textContent=(k==='ALL'?allBikes:allBikes.filter(b=>b.category===k)).length);
+}
+let token=0;
+async function filterBikes(k,syncTerrain=true){
+  const my=++token;cat=k;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.cat===k));
+  if(syncTerrain&&k!=='ALL'&&k!==terrain)setTerrain(k,false);
+  const grid=$('bike-grid');
+  grid.querySelectorAll('.bike').forEach(c=>c.classList.add('out'));
+  if(!reduce&&grid.querySelector('.bike'))await new Promise(r=>setTimeout(r,180));
+  if(my!==token)return;
+  shownBikes=k==='ALL'?allBikes:allBikes.filter(b=>b.category===k);
+  if(!shownBikes.length){grid.innerHTML='<p class="empty">No bikes of this type right now. Try the other type.</p>';return;}
+  grid.innerHTML=shownBikes.map(card).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>grid.querySelectorAll('.bike.pre').forEach(c=>{c.classList.add('go');c.classList.remove('pre');
+    c.addEventListener('transitionend',()=>{c.classList.remove('go');c.style.transitionDelay='';},{once:true});})));
+}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>filterBikes(c.dataset.cat)));
+
+/* ---------- gear ---------- */
+async function loadGear(){
+  let list;try{list=preview?SEED_GEAR:await getJson('api/gear');}catch(e){list=SEED_GEAR;}
+  $('gear-grid').innerHTML=list.map(g=>'<article class="item"><img src="'+esc(g.image)+'" alt="" width="600" height="400" loading="lazy"><div><h3>'+esc(g.name)+'</h3><span>'+money(g.pricePerDay)+' / day</span></div></article>').join('');
+}
+
+/* ---------- booking dialog ---------- */
+const dlg=$('booking'),form=$('booking-form'),bS=$('b-start'),bE=$('b-end');
+linkDates(bS,bE);
+let shown=0;
+function animateTotal(to){const from=shown,t=performance.now(),dur=reduce?0:450;shown=to;
+  (function step(now){const k=dur?Math.min(1,(now-t)/dur):1;$('b-total').textContent=money(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);})(t);}
+function updateDialog(){
+  const d=tripDays(bS.value,bE.value), datesOk=d>0&&d<=MAX_DAYS&&bS.value>=today();
+  const detailsOk=$('b-name').value.trim()&&$('b-email').validity.valid&&$('b-email').value;
+  $('st-dates').classList.toggle('done',datesOk);
+  $('st-details').classList.toggle('done',!!(datesOk&&detailsOk));
+  if(!current||!datesOk){$('b-days').textContent=d>MAX_DAYS?'The longest rental is '+MAX_DAYS+' days':'Select your dates';animateTotal(0);return;}
+  $('b-days').textContent=d+(d===1?' day':' days')+' × '+money(current.pricePerDay);
+  animateTotal(current.pricePerDay*d);
+}
+['change','input'].forEach(t=>form.addEventListener(t,updateDialog));
+function openBooking(b){
+  current=b;dlg.classList.remove('done','closing');
+  $('b-title').textContent=b.name;
+  $('b-sub').textContent=(b.category==='ROAD'?'Road':'Mountain')+' bike · '+b.frame+' frame · '+money(b.pricePerDay)+' per day';
+  $('b-img').src=b.image;$('b-img').alt='';$('b-id').value=b.id;
+  if(trip.start){bS.value=trip.start;bE.value=trip.end;}
+  [bS,bE,$('b-name'),$('b-email')].forEach(i=>setErr(i,''));
+  $('b-msg').textContent='';$('b-preview').hidden=!preview;$('st-confirm').classList.remove('done');
+  setBusy(false);shown=0;updateDialog();
+  dlg.showModal();
+  (bS.value?$('b-name'):bS).focus();
+}
+function closeBooking(){if(reduce){dlg.close();return;}dlg.classList.add('closing');setTimeout(()=>{dlg.close();dlg.classList.remove('closing');},190);}
+$('bike-grid').addEventListener('click',ev=>{const btn=ev.target.closest('button[data-id]');if(!btn)return;const b=shownBikes.find(x=>Number(x.id)===Number(btn.dataset.id));if(b)openBooking(b);});
+$('b-cancel').addEventListener('click',closeBooking);$('b-close').addEventListener('click',closeBooking);$('b-done').addEventListener('click',closeBooking);
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeBooking();});
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeBooking();});
+function setBusy(on){const b=$('b-submit');b.disabled=on;b.innerHTML=on?'<span class="spinner" aria-hidden="true"></span><span>Confirming…</span>':'<span>Confirm booking</span>';}
+function validate(){
+  let ok=checkDates(bS,bE);
+  const n=$('b-name'),m=$('b-email');
+  if(!n.value.trim()){setErr(n,'Enter your name.');ok=false;}else setErr(n,'');
+  if(!m.value){setErr(m,'Enter your email.');ok=false;}else if(!m.validity.valid){setErr(m,'Enter an email like name@example.com.');ok=false;}else setErr(m,'');
+  if(!ok){const first=form.querySelector('[aria-invalid="true"]');if(first)first.focus();}
+  return ok;
+}
+form.addEventListener('submit',async ev=>{
+  ev.preventDefault();$('b-msg').textContent='';
+  if(!validate())return;
+  if(preview){$('b-msg').textContent='The booking server is not connected. Deploy the app to Tomcat to take bookings.';return;}
+  setBusy(true);
+  try{
+    const r=await fetch('api/bookings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form))});
+    let data={};try{data=await r.json();}catch(_){}
+    if(!r.ok)throw new Error(data.error||'The booking was not confirmed. Check your details and try again.');
+    $('st-confirm').classList.add('done');
+    $('b-receipt').innerHTML='<dt>Booking</dt><dd>#'+esc(data.confirmation)+'</dd><dt>Bike</dt><dd>'+esc(data.bikeName)+'</dd>'+
+      '<dt>Dates</dt><dd>'+esc(fmtDate(data.startDate))+' to '+esc(fmtDate(data.endDate))+'</dd><dt>Total</dt><dd>'+money(data.totalPrice)+'</dd>';
+    dlg.classList.add('done');$('b-done').focus();
+  }catch(e){
+    $('b-msg').textContent=e.message;   // input is kept so the user can fix and retry
+    setBusy(false);
+  }
+});
+
+/* ---------- start ---------- */
+loadAll().then(()=>{filterBikes('ALL',false);loadGear();});
+})();
+</script>
+</body>
+</html>

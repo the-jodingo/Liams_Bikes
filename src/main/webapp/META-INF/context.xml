@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Data-tier connection pool managed by Tomcat. Values come from JAVA_OPTS (see deploy/setenv.sh). -->
+<Context>
+  <Resource name="jdbc/BikeDB" auth="Container" type="javax.sql.DataSource"
+            driverClassName="com.mysql.cj.jdbc.Driver"
+            url="${bikes.db.url}" username="${bikes.db.user}" password="${bikes.db.password}"
+            maxTotal="20" maxIdle="5" maxWaitMillis="10000"
+            validationQuery="SELECT 1" testOnBorrow="true"/>
+</Context>
