@@ -14,6 +14,8 @@ A classic **3-tier** Java web app: Maven WAR on Apache Tomcat 9, MySQL 8 behind 
 | Application  | `com.liam.bikes.web` (servlets), `com.liam.bikes.service` (business rules) |
 | Data         | `com.liam.bikes.dao` (JDBC), `db/schema.sql`, `META-INF/context.xml` (Tomcat connection pool) |
 
+![Animated architecture diagram: Liam's Bike Rentals: 3-Tier Java App](docs/images/architecture.svg)
+
 ## API
     GET  /liams-bike-rentals/api/bikes?category=ALL|ROAD|MOUNTAIN
     GET  /liams-bike-rentals/api/gear
