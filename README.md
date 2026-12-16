@@ -2,12 +2,6 @@
 
 A classic **3-tier** Java web app: Maven WAR on Apache Tomcat 9, MySQL 8 behind it.
 
-```
- Browser (Tier 1: Presentation)        Tomcat 9 (Tier 2: Application)                 MySQL (Tier 3: Data)
- index.html, css, js, SVG images  -->  Servlets (/api/*) -> RentalService -> DAOs -->  bikes, gear, bookings
-        fetch() JSON                   validation, pricing, availability   JNDI pool    row-locked booking insert
-```
-
 | Tier | Where |
 |------|-------|
 | Presentation | `src/main/webapp` (HTML, CSS, JS, `img/*.svg`) |
