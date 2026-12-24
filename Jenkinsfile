@@ -6,6 +6,10 @@ pipeline {
         maven 'maven3'
     }
 
+    parameters {
+        string(name: 'TOMCAT_URL', defaultValue: 'http://localhost:8080', description: 'Your Tomcat server, without a slash at the end')
+    }
+
     environment {
         MAVEN_OPTS = '-Xmx256m'
     }
@@ -30,7 +34,7 @@ pipeline {
             steps {
                 deploy adapters: [tomcat9(
                            credentialsId: '1488a54e-9383-4f06-8c64-e3e76651df9c',
-                           url: 'http://54.90.115.205:8080/'
+                           url: params.TOMCAT_URL
                        )],
                        contextPath: 'liams-bikes',
                        war: 'target/*.war'
