@@ -4,6 +4,6 @@ services:
     image: mysql:8.0
     environment:
       MYSQL_ROOT_PASSWORD: rootpass
-    ports: ["3306:3306"]
+    ports: ["127.0.0.1:3306:3306"]
     volumes:
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
