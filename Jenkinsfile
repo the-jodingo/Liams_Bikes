@@ -40,6 +40,12 @@ pipeline {
                        war: 'target/*.war'
             }
         }
+        stage('Smoke test') {
+            steps {
+                // /api/health returns 503 when the app cannot reach the database.
+                sh 'curl -fsS --retry 12 --retry-delay 5 --retry-all-errors "$TOMCAT_URL/liams-bikes/api/health"'
+            }
+        }
     }
 
     post {
