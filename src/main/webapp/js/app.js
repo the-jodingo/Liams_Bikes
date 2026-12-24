@@ -52,7 +52,8 @@
 
   // ----- booking dialog -----
   const dlg = $('booking');
-  const today = () => new Date().toISOString().slice(0, 10);
+  // en-CA prints yyyy-mm-dd in local time. toISOString is UTC, which is already tomorrow on a US evening.
+  const today = () => new Date().toLocaleDateString('en-CA');
 
   function days() {
     const s = $('b-start').value, e = $('b-end').value;
