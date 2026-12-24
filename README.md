@@ -2,6 +2,8 @@
 
 A classic **3-tier** Java web app: Maven WAR on Apache Tomcat 9, MySQL 8 behind it.
 
+Paths below use `/liams-bike-rentals`, the WAR's own name. The Jenkins job deploys to `/liams-bikes` instead.
+
 | Tier | Where |
 |------|-------|
 | Presentation | `src/main/webapp` (HTML, CSS, JS, `img/*.svg`) |
@@ -27,17 +29,14 @@ Change the `liam_app` password in `db/schema.sql` first.
 3. In `conf/tomcat-users.xml` add a user with role `manager-script` for Jenkins, and restart Tomcat.
 
 ## 3. Jenkins
-- Plugins: Pipeline, Git, **Deploy to container**, **Pipeline: AWS Steps**.
-- Tools: Maven `Maven3`, JDK `JDK11`.
-- Credentials: `tomcat-creds` (Username/Password) and `aws-s3-creds` (AWS credentials).
-- Edit `TOMCAT_URL`, `S3_BUCKET`, `AWS_REGION` in the `Jenkinsfile`, then create a Pipeline job from SCM.
-- Pipeline: checkout, `mvn verify`, deploy to Tomcat, smoke test `/api/health`, then upload the WAR and its SHA-256 to
-  `s3://<bucket>/liams-bike-rentals/<build>-<commit>/`.
+- Plugins: Pipeline, Git, **Deploy to container**.
+- Tools: Maven `maven3`, JDK `jdk21`.
+- Credentials: a Username/Password entry for the Tomcat manager user. Put its ID in `credentialsId` in the `Jenkinsfile`.
+- Create a Pipeline job from SCM, choose *Build with Parameters*, and set `TOMCAT_URL` to your server.
+- Pipeline: clone, compile, `mvn package` (runs the tests), deploy to `/liams-bikes`, smoke test `/liams-bikes/api/health`,
+  then archive the WAR.
 
-Minimal IAM policy for the Jenkins user:
-```json
-{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:PutObject"],"Resource":"arn:aws:s3:::YOUR_S3_BUCKET/liams-bike-rentals/*"}]}
-```
+[jenkins/](jenkins/) keeps the pipeline exactly as it ran for the screenshots.
 
 ## Local build
     mvn clean package      # -> target/liams-bike-rentals.war
