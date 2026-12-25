@@ -7,7 +7,7 @@ pipeline {
     }
 
     parameters {
-        string(name: 'TOMCAT_URL', defaultValue: 'http://localhost:8080', description: 'Your Tomcat server, without a slash at the end')
+        string(name: 'TOMCAT_URL', defaultValue: '', description: 'Your Tomcat server, without a slash at the end. Empty: build and test only')
     }
 
     options {
@@ -42,6 +42,7 @@ pipeline {
             }
         }
         stage('Deploy to Tomcat') {
+            when { expression { !!params.TOMCAT_URL } }
             steps {
                 deploy adapters: [tomcat9(
                            credentialsId: '1488a54e-9383-4f06-8c64-e3e76651df9c',
@@ -52,6 +53,7 @@ pipeline {
             }
         }
         stage('Smoke test') {
+            when { expression { !!params.TOMCAT_URL } }
             steps {
                 // /api/health returns 503 when the app cannot reach the database.
                 sh 'curl -fsS --retry 12 --retry-delay 5 --retry-all-errors "$TOMCAT_URL/liams-bikes/api/health"'
