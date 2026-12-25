@@ -10,6 +10,12 @@ pipeline {
         string(name: 'TOMCAT_URL', defaultValue: 'http://localhost:8080', description: 'Your Tomcat server, without a slash at the end')
     }
 
+    options {
+        timeout(time: 20, unit: 'MINUTES')
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
     environment {
         MAVEN_OPTS = '-Xmx256m'
     }
