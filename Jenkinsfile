@@ -29,6 +29,11 @@ pipeline {
             steps {
                 sh 'mvn -B package'
             }
+            post {
+                always {
+                    junit 'target/surefire-reports/*.xml'
+                }
+            }
         }
         stage('Deploy to Tomcat') {
             steps {
