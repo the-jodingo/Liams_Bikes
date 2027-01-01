@@ -40,6 +40,9 @@ Change the `liam_app` password in `db/schema.sql` first.
 
 ## Local build
     mvn clean package      # -> target/liams-bike-rentals.war
-    open http://localhost:8080/liams-bike-rentals/
+    cp target/liams-bike-rentals.war "$CATALINA_HOME/webapps/"
+    "$CATALINA_HOME/bin/startup.sh"
+
+Set up the database and Tomcat first (steps 1 and 2). Then open <http://localhost:8080/liams-bike-rentals/>.
 
 Tomcat 9 uses `javax.servlet.*`; do not move to `jakarta.*` unless you upgrade to Tomcat 10+.
