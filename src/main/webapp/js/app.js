@@ -6,6 +6,7 @@
   const MAX_DAYS = 14;
   let bikes = [];
   let current = null;
+  let latestLoad = 0;
 
   async function getJson(url) {
     const r = await fetch(url);
@@ -36,10 +37,14 @@
   }
 
   async function loadBikes(cat) {
+    const load = ++latestLoad;
     try {
-      bikes = await getJson('api/bikes?category=' + encodeURIComponent(cat));
+      const list = await getJson('api/bikes?category=' + encodeURIComponent(cat));
+      if (load !== latestLoad) return; // A newer choice is already on its way.
+      bikes = list;
       renderBikes(bikes);
     } catch (e) {
+      if (load !== latestLoad) return;
       $('bike-grid').innerHTML = '<p class="note">Sorry, we could not load the bikes. Please try again soon.</p>';
     }
   }
