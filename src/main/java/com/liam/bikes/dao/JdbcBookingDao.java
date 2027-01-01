@@ -2,7 +2,6 @@ package com.liam.bikes.dao;
 
 import com.liam.bikes.model.Booking;
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -46,8 +45,8 @@ public class JdbcBookingDao implements BookingDao {
                        + "AND start_date <= ? AND end_date >= ?";
         try (PreparedStatement chk = c.prepareStatement(overlap)) {
             chk.setInt(1, b.getBikeId());
-            chk.setDate(2, Date.valueOf(b.getEndDate()));
-            chk.setDate(3, Date.valueOf(b.getStartDate()));
+            chk.setObject(2, b.getEndDate());
+            chk.setObject(3, b.getStartDate());
             try (ResultSet rs = chk.executeQuery()) {
                 if (rs.next() && rs.getInt(1) > 0) return false;
             }
@@ -58,8 +57,8 @@ public class JdbcBookingDao implements BookingDao {
             ps.setInt(1, b.getBikeId());
             ps.setString(2, b.getCustomerName());
             ps.setString(3, b.getEmail());
-            ps.setDate(4, Date.valueOf(b.getStartDate()));
-            ps.setDate(5, Date.valueOf(b.getEndDate()));
+            ps.setObject(4, b.getStartDate());
+            ps.setObject(5, b.getEndDate());
             ps.setBigDecimal(6, b.getTotalPrice());
             ps.setString(7, b.getStatus());
             ps.executeUpdate();
