@@ -45,8 +45,10 @@
   }
 
   document.querySelectorAll('.pill').forEach((p) => p.addEventListener('click', () => {
-    document.querySelectorAll('.pill').forEach((x) => x.classList.remove('active'));
-    p.classList.add('active');
+    document.querySelectorAll('.pill').forEach((x) => {
+      x.classList.toggle('active', x === p);
+      x.setAttribute('aria-pressed', x === p);
+    });
     loadBikes(p.dataset.cat);
   }));
 
