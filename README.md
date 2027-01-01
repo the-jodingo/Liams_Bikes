@@ -23,7 +23,7 @@ Paths below use `/liams-bike-rentals`, the WAR's own name. The Jenkins job deplo
 Change the `liam_app` password in `db/schema.sql` first.
 
 ## 2. Tomcat 9 server (one-time)
-1. Download `mysql-connector-j-8.3.0.jar` and copy it to `$CATALINA_HOME/lib/`.
+1. Download `mysql-connector-j-9.7.0.jar` and copy it to `$CATALINA_HOME/lib/`.
 2. Add the lines of `deploy/catalina.properties` to the end of `$CATALINA_HOME/conf/catalina.properties`, set your host
    and password, and run `chmod 600` on that file so that other users of the server cannot read the password.
 3. In `conf/tomcat-users.xml` add a user with role `manager-script` for Jenkins, and restart Tomcat.
