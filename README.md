@@ -37,7 +37,7 @@ Change the `liam_app` password in `db/schema.sql` first.
 - Pipeline: clone, compile, `mvn package` (runs the tests), deploy to `/liams-bikes`, smoke test `/liams-bikes/api/health`,
   then archive the WAR.
 
-[jenkins/](jenkins/) keeps the pipeline exactly as it ran for the screenshots.
+[jenkins/](jenkins/) keeps the pipeline as it ran for the screenshots, without the address of the old server.
 
 ## Local build
     mvn clean package      # -> target/liams-bike-rentals.war

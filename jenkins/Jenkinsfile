@@ -30,7 +30,7 @@ pipeline {
             steps {
                 deploy adapters: [tomcat9(
                            credentialsId: '1488a54e-9383-4f06-8c64-e3e76651df9c',
-                           url: 'http://54.90.115.205:8080/'
+                           url: 'http://YOUR_TOMCAT_HOST:8080/'
                        )],
                        contextPath: 'liams-bikes',
                        war: 'target/*.war'
