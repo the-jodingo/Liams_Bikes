@@ -68,10 +68,8 @@ public class RentalServiceTest {
 
     @Test public void overlappingDatesAreRejectedWith409() throws Exception {
         service.book("1", "Ava Rider", "ava@example.com", "2026-06-10", "2026-06-12");
-        try {
-            service.book("1", "Zed", "zed@example.com", "2026-06-12", "2026-06-13");
-            fail("expected conflict");
-        } catch (RentalException e) { assertEquals(409, e.getStatus()); }
+        assertEquals(409, assertThrows(RentalException.class,
+            () -> service.book("1", "Zed", "zed@example.com", "2026-06-12", "2026-06-13")).getStatus());
     }
 
     @Test public void otherBikeSameDatesIsFine() throws Exception {
@@ -88,10 +86,8 @@ public class RentalServiceTest {
     @Test public void nonNumericBikeIsRejected() { assertBad("x", "Ava", "a@b.co", "2026-06-10", "2026-06-11"); }
 
     @Test public void unknownBikeIs404() {
-        try {
-            service.book("99", "Ava", "a@b.co", "2026-06-10", "2026-06-11");
-            fail("expected not found");
-        } catch (RentalException e) { assertEquals(404, e.getStatus()); }
+        assertEquals(404, assertThrows(RentalException.class,
+            () -> service.book("99", "Ava", "a@b.co", "2026-06-10", "2026-06-11")).getStatus());
     }
 
     @Test public void categoryFilterWorks() {
@@ -101,9 +97,7 @@ public class RentalServiceTest {
     }
 
     private void assertBad(String bike, String name, String email, String s, String e) {
-        try {
-            service.book(bike, name, email, s, e);
-            fail("expected 400");
-        } catch (RentalException ex) { assertEquals(400, ex.getStatus()); }
+        assertEquals(400, assertThrows(RentalException.class,
+            () -> service.book(bike, name, email, s, e)).getStatus());
     }
 }
