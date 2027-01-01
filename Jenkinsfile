@@ -34,6 +34,9 @@ pipeline {
                 always {
                     junit 'target/surefire-reports/*.xml'
                 }
+                success {
+                    archiveArtifacts artifacts: 'target/*.war', fingerprint: true
+                }
             }
         }
         stage('Deploy to Tomcat') {
@@ -53,12 +56,6 @@ pipeline {
                 // /api/health returns 503 when the app cannot reach the database.
                 sh 'curl -fsS --retry 12 --retry-delay 5 --retry-all-errors "$TOMCAT_URL/liams-bikes/api/health"'
             }
-        }
-    }
-
-    post {
-        success {
-            archiveArtifacts artifacts: 'target/*.war', allowEmptyArchive: true
         }
     }
 }
