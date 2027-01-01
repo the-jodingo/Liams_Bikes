@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Data-tier connection pool managed by Tomcat. Values come from JAVA_OPTS (see deploy/setenv.sh). -->
+<!-- Data-tier connection pool managed by Tomcat. Values come from conf/catalina.properties (see deploy/catalina.properties). -->
 <Context>
   <Resource name="jdbc/BikeDB" auth="Container" type="javax.sql.DataSource"
             driverClassName="com.mysql.cj.jdbc.Driver"
