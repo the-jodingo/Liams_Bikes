@@ -21,11 +21,6 @@ pipeline {
     }
 
     stages {
-        stage('Git Clone') {
-            steps {
-                git 'https://github.com/the-jodingo/Liams_Bikes.git'
-            }
-        }
         stage('Maven Compile') {
             steps {
                 sh 'mvn -B compile'

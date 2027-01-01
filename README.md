@@ -34,7 +34,7 @@ Change the `liam_app` password in `db/schema.sql` first.
 - Credentials: a Username/Password entry for the Tomcat manager user. Put its ID in `credentialsId` in the `Jenkinsfile`.
 - Create a Pipeline job from SCM and choose *Build Now*. The first build only builds and tests.
 - To deploy, choose *Build with Parameters* and set `TOMCAT_URL` to your server.
-- Pipeline: clone, compile, `mvn package` (runs the tests), deploy to `/liams-bikes`, smoke test `/liams-bikes/api/health`,
+- Pipeline: compile, `mvn package` (runs the tests), deploy to `/liams-bikes`, smoke test `/liams-bikes/api/health`,
   then archive the WAR.
 
 [jenkins/](jenkins/) keeps the pipeline as it ran for the screenshots, without the address of the old server.
