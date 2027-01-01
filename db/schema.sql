@@ -43,7 +43,7 @@ INSERT INTO bikes (id,name,category,frame,gears,price_per_day,description,image)
  (4,'Ridgeback Trail','MOUNTAIN','Alloy',12,40.00,'Confident all-rounder with front suspension for mixed trails.','img/mtb-green.svg'),
  (5,'Summit XC','MOUNTAIN','Carbon',12,55.00,'Lightweight cross-country weapon for punchy climbs.','img/mtb-orange.svg'),
  (6,'Rockhopper Enduro','MOUNTAIN','Alloy',11,48.00,'Long-travel fork and grippy tyres for rowdy descents.','img/mtb-purple.svg')
-ON DUPLICATE KEY UPDATE name=VALUES(name);
+AS new ON DUPLICATE KEY UPDATE name = new.name;
 
 INSERT INTO gear (id,name,description,price_per_day,image) VALUES
  (1,'Safety Helmet','Ventilated, lightweight and adjustable fit.',6.00,'img/gear-helmet.svg'),
@@ -52,7 +52,7 @@ INSERT INTO gear (id,name,description,price_per_day,image) VALUES
  (4,'Water Bottle','750 ml bottle with cage. Stay hydrated.',2.00,'img/gear-bottle.svg'),
  (5,'Padded Gloves','Cushioned palms to cut vibration on long rides.',3.00,'img/gear-gloves.svg'),
  (6,'Mini Pump','Compact pump with gauge for roadside fixes.',3.00,'img/gear-pump.svg')
-ON DUPLICATE KEY UPDATE name=VALUES(name);
+AS new ON DUPLICATE KEY UPDATE name = new.name;
 
 -- Least-privilege application account (change the password!)
 CREATE USER IF NOT EXISTS 'liam_app'@'%' IDENTIFIED BY 'ChangeMe-Strong-Password1';
