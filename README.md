@@ -2,6 +2,8 @@
 
 A classic **3-tier** Java web app: Maven WAR on Apache Tomcat 9, MySQL 8 behind it.
 
+`index.html` is the main page. `index-animated.html` is a second design that uses the same API.
+
 Paths below use `/liams-bike-rentals`, the WAR's own name. The Jenkins job deploys to `/liams-bikes` instead.
 
 | Tier | Where |
