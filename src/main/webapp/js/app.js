@@ -97,7 +97,6 @@
     ev.preventDefault();
     const msg = $('b-msg');
     const form = ev.target;
-    if (!form.checkValidity()) { msg.className = 'msg err'; msg.textContent = 'Please fill in every field.'; return; }
     $('b-submit').disabled = true;
     msg.className = 'msg'; msg.textContent = 'Booking...';
     try {
